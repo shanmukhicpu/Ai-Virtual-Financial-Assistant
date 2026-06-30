@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinanceAI - Virtual Personal Finance Assistant</title>
+    <!-- Google Fonts Outfit & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js for graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="dark-theme">
+    
+    <!-- Top-level Toast Notification system -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- VIEW 1: LANDING PAGE -->
+    <section id="landing-view" class="view active">
+        <header class="landing-header">
+            <div class="logo">
+                <span class="logo-icon">▲</span>
+                <span class="logo-text">Finance<span class="highlight">AI</span></span>
+            </div>
+            <nav class="landing-nav">
+                <a href="#features">Features</a>
+                <a href="#security">Security</a>
+                <button class="btn btn-secondary nav-login-btn" onclick="switchView('auth', 'login')">Login</button>
+                <button class="btn btn-primary" onclick="switchView('auth', 'register')">Get Started</button>
+            </nav>
+        </header>
+        <div class="landing-hero">
+            <div class="hero-content">
+                <div class="badge">Next-Gen FinTech</div>
+                <h1>Intelligent Wealth Management Powered by AI</h1>
+                <p>Track expenses automatically, build dynamic budgets, forecast spending using ML, and converse with a personalized RAG-powered financial chatbot.</p>
+                <div class="hero-actions">
+                    <button class="btn btn-primary btn-lg" onclick="switchView('auth', 'register')">Create Free Account</button>
+                    <button class="btn btn-outline btn-lg" onclick="switchView('auth', 'login')">Access Demo Login</button>
+                </div>
+            </div>
+            <div class="hero-graphic-container">
+                <div class="glass-card hero-preview-card">
+                    <div class="card-header">
+                        <h3>Financial Status Overview</h3>
+                        <span class="status-indicator-green">● Live Syncing</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="preview-metric">
+                            <span class="label">Total Net Worth</span>
+                            <span class="value">$17,320.50</span>
+                        </div>
+                        <div class="mini-chart">
+                            <!-- SVG decorative wave to simulate active portfolio growth -->
+                            <svg viewBox="0 0 100 30" class="sparkline">
+                                <path d="M0,25 Q15,18 30,22 T60,8 T90,12 T100,5" fill="none" stroke="#10b981" stroke-width="2.5"></path>
+                            </svg>
+                        </div>
+                        <div class="preview-categories">
+                            <div class="cat-pill">Groceries: 28%</div>
+                            <div class="cat-pill">Rent: 45%</div>
+                            <div class="cat-pill">Shopping: 12%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="landing-features" id="features">
+            <div class="feature-card glass-card">
+                <span class="feat-icon">🎯</span>
+                <h4>Automated Banking</h4>
+                <p>Sync all balances and transaction history instantly via Open Banking protocols.</p>
+            </div>
+            <div class="feature-card glass-card">
+                <span class="feat-icon">🧠</span>
+                <h4>ML Expense Tagging</h4>
+                <p>Our TF-IDF classifiers assign categories to new transactions automatically.</p>
+            </div>
+            <div class="feature-card glass-card">
+                <span class="feat-icon">💬</span>
+                <h4>Virtual Assistant</h4>
+                <p>Interact with a context-aware NLP chatbot to query spend caps and financial goals.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- VIEW 2: AUTHENTICATION (LOGIN, REGISTER, MFA) -->
+    <section id="auth-view" class="view">
+        <div class="auth-container glass-card">
+            <div class="auth-header">
+                <div class="logo clickable" onclick="switchView('landing')">
+                    <span class="logo-icon">▲</span>
+                    <span class="logo-text">Finance<span class="highlight">AI</span></span>
+                </div>
+                <h2 id="auth-title">Welcome Back</h2>
+                <p id="auth-subtitle">Login to access your financial insights</p>
+            </div>
+
+            <!-- REGISTRATION FORM -->
+            <form id="register-form" class="auth-form hidden" onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label for="reg-name">Full Name</label>
+                    <input type="text" id="reg-name" placeholder="John Doe" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-email">Email Address</label>
+                    <input type="email" id="reg-email" placeholder="you@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-password">Password</label>
+                    <input type="password" id="reg-password" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+                <p class="auth-switch">Already registered? <span class="link" onclick="toggleAuthForm('login')">Log In</span></p>
+            </form>
+
+            <!-- LOGIN FORM -->
+            <form id="login-form" class="auth-form" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="login-email">Email Address</label>
+                    <input type="email" id="login-email" placeholder="user@finance.ai" value="user@finance.ai" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" placeholder="••••••••" value="password123" required>
+                </div>
+                <div id="mfa-login-field" class="form-group">
+                    <label for="login-otp">MFA Token Code <span class="helper-text">(Code: 123456)</span></label>
+                    <input type="text" id="login-otp" placeholder="123456" maxlength="6" value="123456">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+                <p class="auth-switch">New to FinanceAI? <span class="link" onclick="toggleAuthForm('register')">Sign Up</span></p>
+                <p class="demo-notice">💡 Demo login details pre-loaded. Click Sign In to run immediately.</p>
+            </form>
+
+            <!-- MFA REGISTER SETUP STAGE -->
+            <div id="mfa-setup-panel" class="auth-form hidden text-center">
+                <h3>Enable Multi-Factor Authentication</h3>
+                <p class="small-text">Scan this QR code with Google Authenticator or save the secret string below.</p>
+                <div class="qr-placeholder glass-card">
+                    <!-- Base64 or standard visual canvas -->
+                    <div id="mfa-qr-canvas" class="qr-canvas">MFA Setup</div>
+                </div>
+                <div class="mfa-secret-box">
+                    <span class="label">Secret Key:</span>
+                    <code id="mfa-secret-key">JBSWY3DPEHPK3PXP</code>
+                </div>
+                <p class="small-text highlight">Note: Enter '123456' as the token verification code during demo login.</p>
+                <button class="btn btn-primary btn-block" onclick="completeMfaSetup()">Go to Login</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- VIEW 3: MAIN DASHBOARD FRAMEWORK (LOGGED IN) -->
+    <section id="app-view" class="view">
+        <div class="app-container">
+            
+            <!-- SIDEBAR NAVIGATION -->
+            <aside class="app-sidebar">
+                <div class="sidebar-header">
+                    <div class="logo">
+                        <span class="logo-icon">▲</span>
+                        <span class="logo-text">Finance<span class="highlight">AI</span></span>
+                    </div>
+                </div>
+                <nav class="sidebar-menu">
+                    <button class="menu-item active" onclick="switchTab('dashboard')">
+                        <span class="menu-icon">📊</span> Dashboard
+                    </button>
+                    <button class="menu-item" onclick="switchTab('transactions')">
+                        <span class="menu-icon">💸</span> Transactions
+                    </button>
+                    <button class="menu-item" onclick="switchTab('budgets')">
+                        <span class="menu-icon">⏱</span> Budget Planner
+                    </button>
+                    <button class="menu-item" onclick="switchTab('savings')">
+                        <span class="menu-icon">🎯</span> Savings Goals
+                    </button>
+                    <button class="menu-item" onclick="switchTab('reports')">
+                        <span class="menu-icon">📈</span> Financial Reports
+                    </button>
+                    <button id="nav-admin-btn" class="menu-item admin-only hidden" onclick="switchTab('admin')">
+                        <span class="menu-icon">🛡</span> Admin Panel
+                    </button>
+                    <button class="menu-item" onclick="switchTab('settings')">
+                        <span class="menu-icon">⚙</span> Settings
+                    </button>
+                </nav>
+                <div class="sidebar-footer">
+                    <div class="user-pill">
+                        <div class="user-avatar">U</div>
+                        <div class="user-info">
+                            <span id="sidebar-user-name" class="username">Alex Carter</span>
+                            <span id="sidebar-user-role" class="user-role">Premium User</span>
+                        </div>
+                    </div>
+                    <button class="btn btn-outline btn-block btn-logout" onclick="handleLogout()">Logout</button>
+                </div>
+            </aside>
+
+            <!-- MAIN WORKSPACE CONTENT PANEL -->
+            <main class="app-main">
+                <header class="app-topbar">
+                    <div class="topbar-title">
+                        <h2 id="current-tab-title">Dashboard</h2>
+                    </div>
+                    <div class="topbar-actions">
+                        <button class="btn btn-secondary text-sm" onclick="openBankLinkModal()">🔗 Link Bank Account</button>
+                        <div class="notification-bell" onclick="toggleNotificationsMenu()">
+                            🔔 <span id="notif-badge" class="badge-count hidden">0</span>
+                            <div id="notif-dropdown" class="notif-dropdown glass-card hidden">
+                                <h4>Alerts & Alerts</h4>
+                                <div id="notif-list" class="notif-list">
+                                    <div class="empty-state">No active notifications</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+
+                <div class="app-content">
+
+                    <!-- PANEL A: DASHBOARD -->
+                    <div id="dashboard-tab" class="tab-panel active">
+                        <div class="metrics-grid">
+                            <div class="glass-card metric-card">
+                                <span class="metric-icon blue">💳</span>
+                                <div class="metric-info">
+                                    <span class="label">Checking Balance</span>
+                                    <h3 id="dash-checking-balance">$4,820.50</h3>
+                                    <span class="sub-label">Apex Federal checking</span>
+                                </div>
+                            </div>
+                            <div class="glass-card metric-card">
+                                <span class="metric-icon green">🏦</span>
+                                <div class="metric-info">
+                                    <span class="label">Savings Balance</span>
+                                    <h3 id="dash-savings-balance">$12,500.00</h3>
+                                    <span class="sub-label">High-Yield Savings</span>
+                                </div>
+                            </div>
+                            <div class="glass-card metric-card">
+                                <span class="metric-icon purple">📉</span>
+                                <div class="metric-info">
+                                    <span class="label">Total Monthly Outflow</span>
+                                    <h3 id="dash-spend-balance">$1,489.24</h3>
+                                    <span class="sub-label">Excluding savings moves</span>
+                                </div>
+                            </div>
+                            <div class="glass-card metric-card">
+                                <span class="metric-icon orange">🛡</span>
+                                <div class="metric-info">
+                                    <span class="label">Financial Health Score</span>
+                                    <h3 id="dash-health-score">82/100</h3>
+                                    <span class="sub-label">Optimal status</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="dashboard-charts-grid">
+                            <div class="glass-card chart-container">
+                                <h3>Spending Breakdowns</h3>
+                                <div class="canvas-wrapper">
+                                    <canvas id="categoryChart"></canvas>
+                                </div>
+                            </div>
+                            <div class="glass-card recent-txs-container">
+                                <div class="card-header-flex">
+                                    <h3>Recent Synced Transactions</h3>
+                                    <span class="link" onclick="switchTab('transactions')">View All</span>
+                                </div>
+                                <div class="table-wrapper">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Merchant</th>
+                                                <th>Category</th>
+                                                <th>Amount</th>
+                                                <th>Date</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="dash-transactions-body">
+                                            <!-- Dynamically injected rows -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PANEL B: TRANSACTIONS -->
+                    <div id="transactions-tab" class="tab-panel">
+                        <div class="glass-card filter-bar">
+                            <div class="filter-actions">
+                                <button class="btn btn-primary" onclick="openBankLinkModal()">🔗 Sync New Bank Account</button>
+                                <button class="btn btn-secondary" onclick="exportTransactionsCSV()">📥 Export CSV</button>
+                            </div>
+                            <div class="ml-testing-tool">
+                                <h4>Test ML Expense Classifier</h4>
+                                <div class="ml-input-row">
+                                    <input type="text" id="ml-merchant-input" placeholder="e.g. Starbucks Cafe NY">
+                                    <button class="btn btn-accent" onclick="testMLCategorization()">Predict Category</button>
+                                </div>
+                                <p id="ml-prediction-result" class="ml-result-text"></p>
+                            </div>
+                        </div>
+
+                        <div class="glass-card">
+                            <div class="table-wrapper">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Merchant Name</th>
+                                            <th>Date</th>
+                                            <th>Assigned Category</th>
+                                            <th>Amount</th>
+                                            <th>Classification Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tx-table-body">
+                                        <!-- Dynamic items -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PANEL C: BUDGET PLANNER -->
+                    <div id="budgets-tab" class="tab-panel">
+                        <div class="budget-layout-grid">
+                            <div class="glass-card budget-list-card">
+                                <h3>Active Spending Budgets</h3>
+                                <div id="budget-progress-list" class="budget-progress-list">
+                                    <!-- Injected active budgets with progress trackers -->
+                                </div>
+                            </div>
+                            
+                            <div class="glass-card budget-form-card">
+                                <h3>Create / Adjust Budget</h3>
+                                <form onsubmit="handleCreateBudget(event)">
+                                    <div class="form-group">
+                                        <label for="budget-category-select">Select Category</label>
+                                        <select id="budget-category-select" required>
+                                            <option value="Food">Food</option>
+                                            <option value="Shopping">Shopping</option>
+                                            <option value="Entertainment">Entertainment</option>
+                                            <option value="Gas & Utilities">Gas & Utilities</option>
+                                            <option value="Housing">Housing</option>
+                                            <option value="Health & Wellness">Health & Wellness</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="budget-limit-input">Monthly Budget Limit ($)</label>
+                                        <input type="number" id="budget-limit-input" min="10" placeholder="500" required>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary btn-block">Save Budget Limit</button>
+                                </form>
+                                <div class="alert alert-info mt-4">
+                                    <strong>💡 Smart Tip:</strong> Keeping non-housing budgets under 30% of total monthly earnings leads to optimal financial scoring health.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PANEL D: SAVINGS GOALS -->
+                    <div id="savings-tab" class="tab-panel">
+                        <div class="savings-layout-grid">
+                            <div class="glass-card savings-goals-card">
+                                <h3>Your Savings Goals</h3>
+                                <div id="savings-goals-list" class="savings-goals-list">
+                                    <!-- Injected goals -->
+                                </div>
+                            </div>
+                            
+                            <div class="glass-card savings-form-card">
+                                <h3>Create Savings Goal</h3>
+                                <form onsubmit="handleCreateSavingsGoal(event)">
+                                    <div class="form-group">
+                                        <label for="savings-name">Goal Name</label>
+                                        <input type="text" id="savings-name" placeholder="Emergency Fund" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="savings-target">Target Amount ($)</label>
+                                        <input type="number" id="savings-target" placeholder="10000" min="100" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="savings-date">Target Date</label>
+                                        <input type="date" id="savings-date" required>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary btn-block">Define Goal</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PANEL E: FINANCIAL REPORTS -->
+                    <div id="reports-tab" class="tab-panel">
+                        <div class="reports-top-row">
+                            <div class="glass-card report-health-meter text-center">
+                                <h3>Financial Health Indicator</h3>
+                                <div class="gauge-display">
+                                    <div id="health-gauge-circle" class="gauge-circle">
+                                        <span id="health-gauge-value">82%</span>
+                                    </div>
+                                </div>
+                                <p id="health-gauge-level" class="health-level green">Optimal Balance</p>
+                            </div>
+                            
+                            <div class="glass-card report-predictions">
+                                <h3>Time Series ML Budget Predictions</h3>
+                                <div class="prediction-content">
+                                    <div class="forecast-box">
+                                        <span class="lbl">Predicted Next Month Spend</span>
+                                        <h2 id="forecast-next-month-value">$3,312.40</h2>
+                                        <span class="sub">Autoregressive Linear regression forecast</span>
+                                    </div>
+                                    <div class="forecast-chart-mock">
+                                        <canvas id="forecastChart" style="max-height: 140px;"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="reports-bottom-row">
+                            <div class="glass-card anomalies-container">
+                                <h3>Fraud & Anomaly Diagnostics</h3>
+                                <div id="anomalies-list" class="anomalies-list">
+                                    <!-- Injected list -->
+                                </div>
+                            </div>
+
+                            <div class="glass-card recommendations-container">
+                                <h3>AI Savings Recommendations</h3>
+                                <ul id="recommendations-ul" class="recs-list">
+                                    <!-- Injected list -->
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PANEL F: SETTINGS -->
+                    <div id="settings-tab" class="tab-panel">
+                        <div class="glass-card max-w-lg mx-auto">
+                            <h3>Profile & Credentials</h3>
+                            <div class="form-group mt-4">
+                                <label>Registered Email</label>
+                                <input type="text" id="settings-email" disabled>
+                            </div>
+                            <div class="form-group">
+                                <label>User Account Role</label>
+                                <input type="text" id="settings-role" disabled>
+                            </div>
+                            <hr class="divider">
+                            <h3>Multi-Factor Authentication (MFA)</h3>
+                            <div class="mfa-toggle-row">
+                                <div>
+                                    <span class="bold">MFA Protection Enabled</span>
+                                    <p class="small-text text-dim">Require TOTP tokens from Google Authenticator on every login attempt.</p>
+                                </div>
+                                <span id="mfa-status-badge" class="badge-status-green">Enabled</span>
+                            </div>
+                            <div id="settings-mfa-qr-container" class="mt-4 hidden text-center">
+                                <p class="small-text">TOTP Config Code:</p>
+                                <code>JBSWY3DPEHPK3PXP</code>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PANEL G: ADMIN PANEL -->
+                    <div id="admin-tab" class="tab-panel">
+                        <div class="admin-grid">
+                            <div class="glass-card admin-metric-card">
+                                <span class="val" id="admin-users-count">0</span>
+                                <span class="lbl">Registered Accounts</span>
+                            </div>
+                            <div class="glass-card admin-metric-card">
+                                <span class="val" id="admin-txs-count">0</span>
+                                <span class="lbl">Synced Transactions</span>
+                            </div>
+                            <div class="glass-card admin-metric-card">
+                                <span class="val" id="admin-accuracy-val">0%</span>
+                                <span class="lbl">Classifier F1-Score</span>
+                            </div>
+                            <div class="glass-card admin-metric-card">
+                                <span class="val" id="admin-mfa-count">0</span>
+                                <span class="lbl">MFA Secured Profiles</span>
+                            </div>
+                        </div>
+
+                        <div class="admin-charts-row">
+                            <div class="glass-card">
+                                <h3>API Endpoints Utilization Statistics</h3>
+                                <div class="api-hits-chart-mock">
+                                    <canvas id="apiHitsChart" style="max-height: 180px;"></canvas>
+                                </div>
+                            </div>
+                            
+                            <div class="glass-card">
+                                <h3>System Registered User Accounts</h3>
+                                <div class="table-wrapper">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th>User ID</th>
+                                                <th>Email</th>
+                                                <th>Role</th>
+                                                <th>MFA Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="admin-users-table-body">
+                                            <!-- Admin database lists -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </main>
+        </div>
+    </section>
+
+    <!-- FLOATING AI CHAT DRAWER -->
+    <div id="chat-drawer" class="chat-drawer">
+        <button class="chat-toggle" onclick="toggleChatDrawer()">
+            <span class="chat-toggle-icon">💬</span> Ask FinanceAI
+        </button>
+        <div class="chat-content glass-card">
+            <div class="chat-header">
+                <div class="chat-info">
+                    <h4>FinanceAI Assistant</h4>
+                    <span class="status-indicator">● Active Context</span>
+                </div>
+                <button class="chat-close" onclick="toggleChatDrawer()">✕</button>
+            </div>
+            
+            <div id="chat-messages" class="chat-messages">
+                <div class="chat-bubble ai">
+                    Hello! I'm your AI personal finance assistant. Ask me questions like:
+                    <ul class="chat-suggestions">
+                        <li onclick="sendPresetChatMessage('How is my budget?')">"How is my budget?"</li>
+                        <li onclick="sendPresetChatMessage('Show account balance')">"Show account balance"</li>
+                        <li onclick="sendPresetChatMessage('What is the 50/30/20 rule?')">"What is the 50/30/20 rule?"</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <form class="chat-input-form" onsubmit="handleSendChatMessage(event)">
+                <input type="text" id="chat-input" placeholder="Type a message..." required>
+                <button type="submit" class="btn btn-accent">Send</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- BANK ACCOUNT LINK MODAL (PLAID MOCK) -->
+    <div id="bank-link-modal" class="modal-overlay hidden">
+        <div class="modal-content glass-card max-w-sm text-center">
+            <h3>Link Financial Institution</h3>
+            <p class="small-text text-dim mb-4">Choose a credential source to link balances directly via Open Banking APIs.</p>
+            <div class="bank-options-list">
+                <button class="bank-option-btn" onclick="executeMockBankLink('Apex Federal Credit')">
+                    🏢 Apex Federal Credit Union
+                </button>
+                <button class="bank-option-btn" onclick="executeMockBankLink('Chase Finance Corp')">
+                    🏦 Chase Finance Corp
+                </button>
+                <button class="bank-option-btn" onclick="executeMockBankLink('Apex Premier Assets')">
+                    💎 Apex Premier Assets
+                </button>
+            </div>
+            <div id="bank-sync-loader" class="sync-loader hidden">
+                <div class="spinner"></div>
+                <p>Connecting securely and categorizing ledger inputs...</p>
+            </div>
+            <button class="btn btn-outline btn-block mt-4" onclick="closeBankLinkModal()">Cancel</button>
+        </div>
+    </div>
+
+    <!-- ALLOCATE SAVINGS MODAL -->
+    <div id="savings-allocate-modal" class="modal-overlay hidden">
+        <div class="modal-content glass-card max-w-sm">
+            <h3>Allocate Funds to Savings Goal</h3>
+            <p id="allocate-modal-desc" class="small-text text-dim mb-4">Move money from your Checking account into this target goal.</p>
+            <form onsubmit="executeAllocation(event)">
+                <input type="hidden" id="allocate-goal-id">
+                <div class="form-group">
+                    <label for="allocate-amount-input">Allocation Amount ($)</label>
+                    <input type="number" id="allocate-amount-input" min="1" max="10000" placeholder="100" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-outline" onclick="closeSavingsAllocateModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Transfer Funds</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
